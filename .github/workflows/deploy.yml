@@ -30,7 +30,7 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./ # Adjust if your files are in a subdirectory
-          server-dir: /path/to/remote/directory # Adjust to your remote directory
+          local-dir: ./
+          server-dir: ${{ secrets.FTP_REMOTE_PATH }}
           port: 21
           timeout: 30
