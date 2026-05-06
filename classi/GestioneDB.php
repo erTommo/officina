@@ -203,5 +203,60 @@ class GestioneDB {
         $stmt->bind_param("iiii", $codice_officina, $codice_pezzo, $quantita, $quantita);
         return $stmt->execute();
     }
+
+    public function getRicambiOfficina($codice_officina) {
+        $query = "SELECT p.codice_pezzo, p.descrizione, p.costo_unitario, op.quantita
+                  FROM pezzo_ricambio p
+                  INNER JOIN officina_pezzo op ON p.codice_pezzo = op.codice_pezzo
+                  WHERE op.codice_officina = ?";
+        $stmt = $this->connessione->prepare($query);
+        $stmt->bind_param("i", $codice_officina);
+        $stmt->execute();
+        $risultato = $stmt->get_result();
+        $lista = [];
+        if ($risultato && $risultato->num_rows > 0) {
+            while ($riga = $risultato->fetch_assoc()) {
+                $lista[] = $riga;
+            }
+        }
+        return $lista;
+    }
+
+    public function aggiungiQuantitaRicambio($codice_officina, $codice_pezzo, $quantita_da_aggiungere) {
+        $query = "INSERT INTO officina_pezzo (codice_officina, codice_pezzo, quantita) VALUES (?, ?, ?)
+                  ON DUPLICATE KEY UPDATE quantita = quantita + ?";
+        $stmt  = $this->connessione->prepare($query);
+        $stmt->bind_param("iiii", $codice_officina, $codice_pezzo, $quantita_da_aggiungere, $quantita_da_aggiungere);
+        return $stmt->execute();
+    }
+
+    public function rimuoviQuantitaRicambio($codice_officina, $codice_pezzo, $quantita_da_rimuovere) {
+        $query = "SELECT quantita FROM officina_pezzo WHERE codice_officina = ? AND codice_pezzo = ?";
+        $stmt  = $this->connessione->prepare($query);
+        $stmt->bind_param("ii", $codice_officina, $codice_pezzo);
+        $stmt->execute();
+        $risultato = $stmt->get_result();
+
+        if ($risultato->num_rows == 0) {
+            return false; 
+        }
+
+        $riga = $risultato->fetch_assoc();
+        $quantita_attuale = $riga['quantita'];
+
+        if ($quantita_da_rimuovere >= $quantita_attuale) {
+            
+            $query2 = "DELETE FROM officina_pezzo WHERE codice_officina = ? AND codice_pezzo = ?";
+            $stmt2  = $this->connessione->prepare($query2);
+            $stmt2->bind_param("ii", $codice_officina, $codice_pezzo);
+            return $stmt2->execute();
+        } else {
+            $nuova_quantita = $quantita_attuale - $quantita_da_rimuovere;
+            $query2 = "UPDATE officina_pezzo SET quantita = ? WHERE codice_officina = ? AND codice_pezzo = ?";
+            $stmt2  = $this->connessione->prepare($query2);
+            $stmt2->bind_param("iii", $nuova_quantita, $codice_officina, $codice_pezzo);
+            return $stmt2->execute();
+        }
+    }
 }
 ?>
