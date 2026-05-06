@@ -15,6 +15,9 @@
         <?php if ($_SESSION['tipo'] == "admin"): ?>
             <a href="admin.php">Pannello Admin</a> |
         <?php endif; ?>
+        <?php if ($_SESSION['tipo'] == "magazziniere"): ?>
+            <a href="magazziniere.php">Pannello Magazziniere</a> |
+        <?php endif; ?>
         <a href="logout.php">Logout</a>
     <?php else: ?>
         <a href="login_page.php">Login</a> |

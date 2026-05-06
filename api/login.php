@@ -14,6 +14,7 @@ if (isset($_POST['username']) && isset($_POST['password'])) {
         $_SESSION['username'] = $utente['username'];
         $_SESSION['logged']   = true;
         $_SESSION['tipo']     = $utente['tipo'];
+        $_SESSION['codice_officina'] = $utente['codice_officina'];
         ok("Login effettuato");
     } else {
         error("Username o password errati");
